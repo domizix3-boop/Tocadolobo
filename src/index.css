@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-noite font-corpo text-osso antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-titulo font-normal; text-wrap: balance; }
+  .font-titulo, h1, h2, h3 { font-variant-numeric: lining-nums; }
+  p { text-wrap: pretty; }
+  /* recebem foco por código ao navegar: sem anel em volta da seção inteira */
+  section[tabindex='-1'], main[tabindex='-1'] { outline: none; }
+  ::selection { background: #e8a23d; color: #0e1611; }
+  :focus-visible { outline: 2px solid #e8a23d; outline-offset: 3px; }
+  /* sobre fundo claro o âmbar não contrasta: anel escuro */
+  .claro :focus-visible { outline-color: #172a1f; }
+}
+
+@layer components {
+  .caixa { @apply mx-auto w-full max-w-pagina px-5 sm:px-8; }
+  .titulo-secao { @apply text-[2.1rem] leading-[1.08] tracking-[-0.015em] sm:text-[3rem] lg:text-[3.5rem]; }
+
+  .botao {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.98rem] font-semibold;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms ease, background-color 200ms ease, color 200ms ease;
+  }
+  .botao:active { transform: scale(0.97); }
+  .botao-brasa { @apply bg-brasa text-noite; }
+  .botao-linha { @apply border border-osso/30 text-osso; }
+  @media (hover: hover) and (pointer: fine) {
+    .botao:hover { transform: scale(1.025); }
+    .botao:active { transform: scale(0.97); }
+    .botao-brasa:hover { @apply bg-faisca; box-shadow: 0 8px 30px -6px rgb(232 162 61 / 0.6); }
+    .botao-linha:hover { @apply border-brasa text-brasa; }
+  }
+
+  /* cartão que responde ao rato: sobe, brilha âmbar e a foto aproxima */
+  .cartao { transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 260ms ease; }
+  .cartao .foto { transition: transform 600ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) {
+    .cartao:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -18px rgb(232 162 61 / 0.55); }
+    .cartao:hover .foto { transform: scale(1.04); }
+  }
+
+  .grao { background-image: url('/grain.webp'); background-blend-mode: soft-light; }
+
+  /* faixa de opções que desliza com o dedo (celular) */
+  .trilho { scrollbar-width: none; }
+  .trilho::-webkit-scrollbar { display: none; }
+
+  /* araucária: a cor vem de quem a contém */
+  .silhueta { aspect-ratio: 440 / 460; background: currentColor; -webkit-mask: url('/img/araucaria.webp') center bottom / contain no-repeat; mask: url('/img/araucaria.webp') center bottom / contain no-repeat; }
+}
+
+/* entrada do hero: CSS puro, não espera pelo JavaScript */
+@keyframes subir { from { opacity: 0.01; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes assentar { from { transform: scale(1.06); } to { transform: scale(1); } }
+/* o lobo sai da mata; sem filter, que pesa em aparelho sem placa de vídeo */
+@keyframes emergir { from { opacity: 0; transform: translateX(34px) scale(1.02); } to { opacity: 1; transform: none; } }
+.entra { animation: subir 800ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+/* no celular a foto é uma só; no computador quem se move na entrada é o lobo */
+@media (max-width: 767px) { .assenta { animation: assentar 1800ms cubic-bezier(0.23, 1, 0.32, 1) both; } }
+.emerge { animation: emergir 1200ms 100ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+
+/* rede de segurança: se o JavaScript não arrancar, nada fica escondido */
+.sem-js [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+
+@media print { [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .entra, .assenta, .emerge { animation: none; }
+  .botao, .botao:hover, .cartao, .cartao:hover, .cartao .foto, .cartao:hover .foto { transform: none; transition-property: background-color, color, box-shadow; }
+}
